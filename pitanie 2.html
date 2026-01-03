@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Питание на проекте</title>
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --card:rgba(255,255,255,.06);
+      --card2:rgba(255,255,255,.08);
+      --text:#e8eefc;
+      --muted:rgba(232,238,252,.68);
+      --line:rgba(255,255,255,.12);
+      --accent:#7aa2ff;
+      --good:#52d67a;
+      --bad:#ff6b6b;
+      --shadow:0 12px 28px rgba(0,0,0,.35);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:radial-gradient(1200px 600px at 15% -10%, rgba(122,162,255,.22), transparent 60%),
+                 radial-gradient(1000px 600px at 85% 0%, rgba(82,214,122,.14), transparent 60%),
+                 var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      line-height:1.35;
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:22px 16px 40px}
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    h1{margin:0; font-size:22px; letter-spacing:.2px}
+    .sub{color:var(--muted); font-size:13px}
+    .pillbar{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      user-select:none;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr}
+      .pillbar{justify-content:flex-start}
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .hd .h{
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .card .bd{padding:14px}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width: 560px){ .row{grid-template-columns:1fr} }
+    label{display:block; color:var(--muted); font-size:12px; margin:0 0 6px}
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(10,14,22,.72);
+      color:var(--text);
+      outline:none;
+      font-size:15px;
+    }
+    input::placeholder, textarea::placeholder{color:rgba(232,238,252,.38)}
+    input:focus, select:focus, textarea:focus{border-color:rgba(122,162,255,.55); box-shadow:0 0 0 4px rgba(122,162,255,.14)}
+    textarea{min-height:88px; resize:vertical}
+    .hint{color:rgba(232,238,252,.45); font-size:12px; margin-top:7px}
+    .chiprow{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+    }
+    .chip b{font-weight:800}
+    .mealList{display:flex; flex-direction:column; gap:10px}
+    .mealItem{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:10px;
+    }
+    .mealTop{display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:8px}
+    .mealTop .tag{
+      font-size:12px;
+      color:rgba(232,238,252,.8);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+    }
+    .mealBtns{display:flex; gap:8px}
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:14px;
+      cursor:pointer;
+      transition:.15s transform, .15s background, .15s border;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.08)}
+    .btn:active{transform:translateY(0px)}
+    .btn.primary{
+      border-color:rgba(122,162,255,.55);
+      background:rgba(122,162,255,.18);
+    }
+    .btn.danger{
+      border-color:rgba(255,107,107,.55);
+      background:rgba(255,107,107,.14);
+    }
+    .btn.good{
+      border-color:rgba(82,214,122,.55);
+      background:rgba(82,214,122,.14);
+    }
+    .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+    .mini{font-size:12px; padding:8px 10px; border-radius:12px}
+    .preview{
+      white-space:pre-wrap;
+      background:rgba(0,0,0,.28);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12.5px;
+      color:rgba(232,238,252,.92);
+      min-height:220px;
+    }
+    .splitActions{display:flex; gap:10px; flex-wrap:wrap}
+    .ok{color:var(--good)}
+    .bad{color:var(--bad)}
+    .menuBox{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      border-radius:16px;
+      padding:10px;
+      margin-top:10px;
+    }
+    .menuTitle{font-weight:800; margin:0 0 8px; font-size:13px}
+    .menuTxt{margin:0; color:rgba(232,238,252,.75); font-size:12.5px; white-space:pre-line}
+    .line{height:1px; background:rgba(255,255,255,.10); margin:12px 0}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Питание на проекте</h1>
+        <div class="sub">Заполняешь форму, выбираешь категорию и меню, нажимаешь отправку. Внизу сразу видишь текст, который улетит в Telegram.</div>
+      </div>
+      <div class="pillbar">
+        <div class="pill">Сохранение полей</div>
+        <div class="pill">Меню по категориям</div>
+        <div class="pill">Конструктор приёмов пищи</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card">
+        <div class="hd">
+          <div class="h">Данные проекта</div>
+          <button class="btn mini danger" id="resetBtn">Сбросить всё</button>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <div>
+              <label>Проект</label>
+              <input id="project" placeholder="Например: День молодёжи 2026" />
+            </div>
+            <div>
+              <label>Площадка</label>
+              <input id="venue" placeholder="Полярис / Дом молодёжи / другая" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div>
+              <label>Категория (для тестовых меню)</label>
+              <select id="category"></select>
+            </div>
+            <div>
+              <label>Шаблон меню</label>
+              <select id="menu"></select>
+            </div>
+          </div>
+
+          <div class="menuBox" id="menuBox" style="display:none">
+            <div class="menuTitle" id="menuTitle"></div>
+            <p class="menuTxt" id="menuTxt"></p>
+          </div>
+
+          <div class="line"></div>
+
+          <div class="row">
+            <div>
+              <label>Всего людей</label>
+              <input id="total" type="number" min="0" value="0" />
+              <div class="hint">Если заполнены роли ниже, итог можно поставить автоматически.</div>
+            </div>
+            <div>
+              <label>Вода, л/чел/сутки</label>
+              <input id="water" type="number" min="0" step="0.1" value="1.5" />
+              <div class="hint">Оставь как есть, если пока без тонкостей.</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div>
+              <label>Орггруппа</label>
+              <input id="staff" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label>Спикеры</label>
+              <input id="speakers" type="number" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div>
+              <label>Участники (если считаешь отдельно)</label>
+              <input id="participants" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label>VIP / гости (если есть)</label>
+              <input id="vip" type="number" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="chiprow" style="margin-top:10px">
+            <div class="chip"><b id="sumRoles">0</b> по ролям</div>
+            <div class="chip"><b id="sumTotal">0</b> всего (поле “Всего людей”)</div>
+          </div>
+
+          <div class="line"></div>
+
+          <label>Ограничения / особенности питания</label>
+          <input id="diet" placeholder="вег:12, без свинины:8, аллергия орехи:3, без лактозы:2" />
+          <div class="hint">Можно как угодно, это улетит в ТГ одной строкой.</div>
+
+          <label style="margin-top:12px">Примечания</label>
+          <textarea id="notes" placeholder="Например: спикерам отдельный стол, выдача в 2 потока, без рыбы"></textarea>
+
+          <div class="line"></div>
+
+          <div class="hd" style="padding:0; border:none; margin-bottom:10px">
+            <div class="h">Приёмы пищи</div>
+            <div class="mealBtns">
+              <button class="btn mini" id="addCoffee">+ Кофе-брейк</button>
+              <button class="btn mini" id="addLunch">+ Обед</button>
+              <button class="btn mini" id="addDinner">+ Ужин</button>
+            </div>
+          </div>
+
+          <div class="mealList" id="mealList"></div>
+
+          <div class="hint" style="margin-top:10px">По умолчанию “на всех”. Если где-то только для орггруппы или спикеров, ставь другое число.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card">
+        <div class="hd">
+          <div class="h">Отправка в Telegram</div>
+          <div class="sub" id="statusLine"></div>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <div>
+              <label>Chat ID (куда слать)</label>
+              <input id="chatId" placeholder="-100... (группа/канал) или 123... (личка)" />
+            </div>
+            <div>
+              <label>Тест: подпись/инициатор</label>
+              <input id="author" placeholder="Например: Толик" />
+            </div>
+          </div>
+
+          <div class="splitActions" style="margin-top:12px">
+            <button class="btn primary" id="sendBtn">Отправить</button>
+            <button class="btn" id="copyBtn">Копировать текст</button>
+            <button class="btn good" id="saveBtn">Сохранить черновик</button>
+          </div>
+
+          <div class="line"></div>
+
+          <div class="h" style="font-weight:800; margin-bottom:8px">Предпросмотр</div>
+          <div class="preview" id="preview"></div>
+
+          <div class="hint" style="margin-top:10px">
+            Если отправка из браузера упрётся в ограничения, кнопка всё равно попытается запасной способ (через Image).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ===============================
+  //  НАСТРОЙКИ (вставишь у себя)
+  // ===============================
+  const TG_BOT_TOKEN = "ВСТАВЬ_СЮДА_ТОКЕН_БОТА";
+
+  // ===============================
+  //  ТЕСТОВЫЕ КАТЕГОРИИ И МЕНЮ
+  // ===============================
+  const CATEGORIES = [
+    { id:"mun",  title:"Муниципальный" },
+    { id:"reg",  title:"Региональный" },
+    { id:"fed",  title:"Федеральный" },
+    { id:"head", title:"Хедлайнер / VIP" }
+  ];
+
+  // Тестовые меню: для каждой категории три варианта (A/B/C)
+  const MENUS_BY_CAT = {
+    mun: [
+      { id:"mun-A", title:"A: базовое", text:"Кофе-брейк: чай/кофе, печенье, яблоки.\nОбед: суп + горячее (1 вариант) + салат.\nУжин (если нужен): горячее + гарнир." },
+      { id:"mun-B", title:"B: стандарт", text:"Кофе-брейк: чай/кофе, 2 позиции выпечки, фрукты.\nОбед: суп + 2 горячих на выбор + салат.\nДобавка: йогурт/десерт." },
+      { id:"mun-C", title:"C: лайт", text:"Кофе-брейк: напитки + 1 позиция.\nОбед: одно горячее + салат.\nФокус: быстро, без сложностей." }
+    ],
+    reg: [
+      { id:"reg-A", title:"A: стандарт+", text:"Кофе-брейк: напитки, 2 позиции, фрукты.\nОбед: суп + 2 горячих + салаты.\nОпция: безлактозное/вег по запросу." },
+      { id:"reg-B", title:"B: усиленное", text:"Кофе-брейк: напитки, 3 позиции, фрукты.\nОбед: 2 линии выдачи, 2 горячих + гарниры + салаты.\nДобавка: десерт/выпечка." },
+      { id:"reg-C", title:"C: компакт", text:"Кофе-брейк: напитки + 2 позиции.\nОбед: горячее + салат.\nСтавка на тайминг и поток." }
+    ],
+    fed: [
+      { id:"fed-A", title:"A: уверенное", text:"Кофе-брейк: напитки, 3 позиции, фрукты.\nОбед: 2 горячих + выбор гарниров + салаты.\nСервис: стабильный, без провалов." },
+      { id:"fed-B", title:"B: премиум", text:"Кофе-брейк: напитки, 4 позиции, фрукты/ягоды.\nОбед: расширенное меню, отдельные диет-линии по запросу.\nОпция: отдельно для спикеров." },
+      { id:"fed-C", title:"C: деловой ланч", text:"Кофе-брейк: напитки + 2–3 позиции.\nОбед: бизнес-ланч (быстро, предсказуемо).\nСервис: ускоренная выдача." }
+    ],
+    head: [
+      { id:"head-A", title:"A: VIP базовый", text:"Кофе-брейк: напитки, 3 позиции, фрукты.\nОбед: 2 горячих, салаты, десерт.\nФокус: подача аккуратная." },
+      { id:"head-B", title:"B: VIP расширенный", text:"Кофе-брейк: напитки, 4 позиции, фрукты.\nОбед: 2–3 горячих, десерт, безалкогольные напитки.\nОпция: отдельный стол/комната." },
+      { id:"head-C", title:"C: спикерский стол", text:"Кофе-брейк: напитки + 2 позиции.\nОбед: горячее + салат + десерт.\nФокус: без очередей, точное время." }
+    ]
+  };
+
+  // ===============================
+  //  УТИЛИТЫ
+  // ===============================
+  const $ = (id)=>document.getElementById(id);
+  const val = (id)=>String($(id).value ?? "").trim();
+  const num = (id)=>Number($(id).value || 0);
+
+  function setStatus(msg, ok=true){
+    $("statusLine").innerHTML = ok ? `<span class="ok">${msg}</span>` : `<span class="bad">${msg}</span>`;
+  }
+
+  function escapeHtml(s){
+    return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  }
+
+  // ===============================
+  //  МЕНЮ И КАТЕГОРИИ
+  // ===============================
+  function initCategory(){
+    $("category").innerHTML = CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join("");
+  }
+  function fillMenusForCategory(catId){
+    const menus = MENUS_BY_CAT[catId] || [];
+    $("menu").innerHTML = menus.map(m=>`<option value="${m.id}">${m.title}</option>`).join("");
+    showMenuBox();
+  }
+  function getSelectedMenu(){
+    const catId = val("category");
+    const menus = MENUS_BY_CAT[catId] || [];
+    return menus.find(m => m.id === val("menu"));
+  }
+  function showMenuBox(){
+    const m = getSelectedMenu();
+    if(!m){ $("menuBox").style.display="none"; return; }
+    $("menuTitle").textContent = `Тестовое меню: ${m.title}`;
+    $("menuTxt").textContent = m.text;
+    $("menuBox").style.display="block";
+  }
+
+  // ===============================
+  //  КОНСТРУКТОР ПРИЁМОВ ПИЩИ
+  // ===============================
+  let mealSeq = 1;
+
+  function addMeal(type){
+    const total = num("total");
+    const id = `meal_${Date.now()}_${Math.floor(Math.random()*1000)}`;
+    const defaults = {
+      coffee_break: { label:"Кофе-брейк", time:"11:00" },
+      lunch:       { label:"Обед",       time:"14:00" },
+      dinner:      { label:"Ужин",       time:"19:00" }
+    }[type];
+
+    const wrap = document.createElement("div");
+    wrap.className = "mealItem";
+    wrap.dataset.mealid = id;
+    wrap.dataset.type = type;
+
+    wrap.innerHTML = `
+      <div class="mealTop">
+        <div class="tag">${defaults.label} #${mealSeq++}</div>
+        <div class="mealBtns">
+          <button class="btn mini danger" data-act="remove">Удалить</button>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Время</label>
+          <input data-f="time" value="${defaults.time}" placeholder="Напр: 11:00" />
+        </div>
+        <div>
+          <label>Сколько человек</label>
+          <input data-f="persons" type="number" min="0" value="${total || 0}" />
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Комментарий к приёму пищи</label>
+        <input data-f="note" placeholder="Напр: 2 линии выдачи / отдельно спикерам" />
+      </div>
+    `;
+
+    wrap.addEventListener("input", refreshAll);
+    wrap.querySelector('[data-act="remove"]').addEventListener("click", ()=>{
+      wrap.remove();
+      refreshAll();
+    });
+
+    $("mealList").appendChild(wrap);
+    refreshAll();
+  }
+
+  function getMeals(){
+    const items = [...document.querySelectorAll(".mealItem")];
+    return items.map(el=>{
+      const type = el.dataset.type;
+      const time = el.querySelector('[data-f="time"]').value.trim();
+      const persons = Number(el.querySelector('[data-f="persons"]').value || 0);
+      const note = el.querySelector('[data-f="note"]').value.trim();
+      return { type, time, persons, note };
+    });
+  }
+
+  function typeTitle(t){
+    if(t==="coffee_break") return "Кофе-брейк";
+    if(t==="lunch") return "Обед";
+    if(t==="dinner") return "Ужин";
+    return t;
+  }
+
+  // ===============================
+  //  СБОРКА ТЕКСТА
+  // ===============================
+  function buildMessage(){
+    const catId = val("category");
+    const catTitle = CATEGORIES.find(c=>c.id===catId)?.title || "-";
+    const menu = getSelectedMenu();
+    const meals = getMeals();
+
+    const rolesSum = num("staff") + num("speakers") + num("participants") + num("vip");
+    const total = num("total");
+    const author = val("author");
+
+    const lines = [];
+    lines.push("🍽️ Заявка на питание");
+    if(author) lines.push(`Инициатор: ${author}`);
+    lines.push(`Проект: ${val("project") || "-"}`);
+    lines.push(`Площадка: ${val("venue") || "-"}`);
+    lines.push(`Категория: ${catTitle}`);
+    lines.push("");
+
+    lines.push(`Людей всего: ${total || "-"}`);
+    lines.push(`Разбивка: участники ${num("participants")||0}, орггруппа ${num("staff")||0}, спикеры ${num("speakers")||0}, VIP ${num("vip")||0}`);
+    lines.push(`Сумма по ролям: ${rolesSum}`);
+    lines.push(`Вода: ${num("water") || 0} л/чел/сутки`);
+
+    if(menu){
+      lines.push("");
+      lines.push(`Меню (тест): ${menu.title}`);
+      lines.push(menu.text);
+    }
+
+    if(meals.length){
+      lines.push("");
+      lines.push("Приёмы пищи:");
+      meals.forEach((m, idx)=>{
+        const base = `• ${typeTitle(m.type)} ${m.time || ""} — ${m.persons} чел.`;
+        lines.push(m.note ? `${base} (${m.note})` : base);
+      });
+    } else {
+      lines.push("");
+      lines.push("Приёмы пищи: не заданы (добавь кнопками ниже).");
+    }
+
+    const diet = val("diet");
+    if(diet){
+      lines.push("");
+      lines.push(`Ограничения: ${diet}`);
+    }
+
+    const notes = val("notes");
+    if(notes){
+      lines.push("");
+      lines.push(`Примечания: ${notes}`);
+    }
+
+    return lines.join("\n");
+  }
+
+  function refreshSums(){
+    const rolesSum = num("staff") + num("speakers") + num("participants") + num("vip");
+    $("sumRoles").textContent = String(rolesSum);
+    $("sumTotal").textContent = String(num("total"));
+  }
+
+  function refreshPreview(){
+    $("preview").textContent = buildMessage();
+  }
+
+  function refreshAll(){
+    refreshSums();
+    showMenuBox();
+    refreshPreview();
+    autoSaveToLocal(); // чтобы не терять заполнение
+  }
+
+  // ===============================
+  //  ЛОКАЛЬНОЕ СОХРАНЕНИЕ
+  // ===============================
+  const LS_KEY = "food_form_v2";
+
+  function collectState(){
+    const meals = getMeals();
+    return {
+      project: val("project"),
+      venue: val("venue"),
+      category: val("category"),
+      menu: val("menu"),
+      total: val("total"),
+      water: val("water"),
+      staff: val("staff"),
+      speakers: val("speakers"),
+      participants: val("participants"),
+      vip: val("vip"),
+      diet: val("diet"),
+      notes: val("notes"),
+      chatId: val("chatId"),
+      author: val("author"),
+      meals
+    };
+  }
+
+  function applyState(st){
+    if(!st) return;
+
+    $("project").value = st.project ?? "";
+    $("venue").value = st.venue ?? "";
+
+    $("category").value = st.category ?? "mun";
+    fillMenusForCategory($("category").value);
+
+    $("menu").value = st.menu ?? $("menu").value;
+
+    $("total").value = st.total ?? "0";
+    $("water").value = st.water ?? "1.5";
+    $("staff").value = st.staff ?? "0";
+    $("speakers").value = st.speakers ?? "0";
+    $("participants").value = st.participants ?? "0";
+    $("vip").value = st.vip ?? "0";
+    $("diet").value = st.diet ?? "";
+    $("notes").value = st.notes ?? "";
+    $("chatId").value = st.chatId ?? "";
+    $("author").value = st.author ?? "";
+
+    // meals
+    $("mealList").innerHTML = "";
+    mealSeq = 1;
+    const meals = Array.isArray(st.meals) ? st.meals : [];
+    meals.forEach(m=>{
+      // создаём и потом выставляем значения
+      addMeal(m.type || "coffee_break");
+      const el = $("mealList").lastElementChild;
+      if(el){
+        el.querySelector('[data-f="time"]').value = m.time ?? "";
+        el.querySelector('[data-f="persons"]').value = String(m.persons ?? 0);
+        el.querySelector('[data-f="note"]').value = m.note ?? "";
+      }
+    });
+
+    refreshAll();
+  }
+
+  function autoSaveToLocal(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(collectState())); } catch(e){}
+  }
+
+  function loadFromLocal(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      applyState(JSON.parse(raw));
+    } catch(e){}
+  }
+
+  function hardReset(){
+    localStorage.removeItem(LS_KEY);
+    location.reload();
+  }
+
+  // ===============================
+  //  TELEGRAM ОТПРАВКА (без n8n)
+  // ===============================
+  async function sendViaFetch(text, chatId){
+    const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
+    const body = new URLSearchParams({ chat_id: chatId, text });
+    await fetch(url, { method:"POST", mode:"no-cors", body });
+  }
+
+  function sendViaImage(text, chatId){
+    const url =
+      `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage` +
+      `?chat_id=${encodeURIComponent(chatId)}` +
+      `&text=${encodeURIComponent(text)}`;
+    (new Image()).src = url;
+  }
+
+  async function sendToTelegram(){
+    const chatId = val("chatId");
+    if(!TG_BOT_TOKEN || TG_BOT_TOKEN.includes("7245773567:AAF9VwbYSIn3eCFLdw_cLPuCaDIeif-5CZQ")){
+      setStatus("Не вставлен TG_BOT_TOKEN в коде.", false);
+      alert("Не вставлен TG_BOT_TOKEN в коде.");
+      return;
+    }
+    if(!chatId){
+      setStatus("Не заполнен Chat ID.", false);
+      alert("Заполни Chat ID.");
+      return;
+    }
+
+    const text = buildMessage();
+    setStatus("Пробую отправить…", true);
+
+    try{
+      await sendViaFetch(text, chatId);
+      setStatus("Отправлено (если не видно, жми ещё раз, включится запасной способ).", true);
+    } catch(e){
+      sendViaImage(text, chatId);
+      setStatus("Отправил запасным способом.", true);
+    }
+  }
+
+  // ===============================
+  //  КНОПКИ
+  // ===============================
+  function copyText(){
+    const text = buildMessage();
+    navigator.clipboard?.writeText(text).then(
+      ()=> setStatus("Текст скопирован.", true),
+      ()=> alert("Не смог скопировать. Скопируй вручную из предпросмотра.")
+    );
+  }
+
+  function saveDraft(){
+    autoSaveToLocal();
+    setStatus("Черновик сохранён в этом браузере.", true);
+  }
+
+  // ===============================
+  //  INIT
+  // ===============================
+  initCategory();
+  fillMenusForCategory("mun");
+  showMenuBox();
+
+  // дефолтные приёмы пищи, если пусто
+  addMeal("coffee_break");
+  addMeal("lunch");
+
+  // listeners
+  [
+    "project","venue","category","menu","total","water","staff","speakers","participants","vip","diet","notes","chatId","author"
+  ].forEach(id => $(id).addEventListener("input", refreshAll));
+
+  $("category").addEventListener("change", ()=>{
+    fillMenusForCategory(val("category"));
+    refreshAll();
+  });
+
+  $("menu").addEventListener("change", refreshAll);
+
+  $("addCoffee").addEventListener("click", ()=>addMeal("coffee_break"));
+  $("addLunch").addEventListener("click", ()=>addMeal("lunch"));
+  $("addDinner").addEventListener("click", ()=>addMeal("dinner"));
+
+  $("sendBtn").addEventListener("click", sendToTelegram);
+  $("copyBtn").addEventListener("click", copyText);
+  $("saveBtn").addEventListener("click", saveDraft);
+  $("resetBtn").addEventListener("click", hardReset);
+
+  // load saved
+  loadFromLocal();
+  refreshAll();
+
+  // status first
+  setStatus("Готово. Заполни Chat ID и отправляй.", true);
+</script>
+</body>
+</html>
